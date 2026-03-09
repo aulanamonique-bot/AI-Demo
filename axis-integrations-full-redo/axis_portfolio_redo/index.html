@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Axis Integrations — Portfolio + Lead Intake</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <main class="site-shell">
+    <header class="topbar">
+      <div class="brand-lockup">
+        <span class="brand-mark">AI</span>
+        <div>
+          <div class="brand-name">Axis Integrations</div>
+          <div class="brand-sub">Custom workflows, dashboards, automations, and internal tools</div>
+        </div>
+      </div>
+      <a class="top-link" href="#intake">Request a Build</a>
+    </header>
+
+    <section class="hero panel">
+      <div class="hero-copy">
+        <p class="eyebrow">OPERATIONS SYSTEMS</p>
+        <h1>Professional systems built for clarity, consistency, and execution.</h1>
+        <p class="lede">
+          I design polished business tools that simplify messy processes—lead intake, dashboards,
+          scheduling workflows, task tracking, CRM pipelines, training modules, and lightweight internal software.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#intake">Request a Build</a>
+          <button class="btn btn-secondary" id="openSamples">View Live Samples</button>
+        </div>
+      </div>
+
+      <aside class="hero-aside">
+        <div class="detail-card compact-card">
+          <div class="mini-label">Systems I Build</div>
+          <div class="service-chips">
+            <span>Lead intake systems</span>
+            <span>Simple CRMs</span>
+            <span>Scheduling tools</span>
+            <span>Task dashboards</span>
+            <span>Sales pipelines</span>
+            <span>Training modules</span>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="section" id="samples">
+      <div class="section-heading">
+        <p class="eyebrow">SELECTED SAMPLES</p>
+        <h2>Different systems. Different design directions. Same focus on usability.</h2>
+        <p>
+          Each sample uses a distinct presentation style to show range while staying clean,
+          professional, and business-ready.
+        </p>
+      </div>
+
+      <div class="demo-grid demo-grid-five">
+        <article class="demo-card panel">
+          <div class="demo-head">
+            <div>
+              <h3>Deal Analyzer</h3>
+              <span class="demo-tag">Executive finance style</span>
+            </div>
+            <button class="btn btn-secondary btn-small" data-open="./demos/deal-analyzer.html">Open Full</button>
+          </div>
+          <div class="iframe-wrap">
+            <iframe src="./demos/deal-analyzer.html" title="Deal Analyzer" loading="lazy"></iframe>
+          </div>
+        </article>
+
+        <article class="demo-card panel">
+          <div class="demo-head">
+            <div>
+              <h3>Lead Intake</h3>
+              <span class="demo-tag">Luxury service style</span>
+            </div>
+            <button class="btn btn-secondary btn-small" data-open="./demos/lead-intake.html">Open Full</button>
+          </div>
+          <div class="iframe-wrap">
+            <iframe src="./demos/lead-intake.html" title="Lead Intake" loading="lazy"></iframe>
+          </div>
+        </article>
+
+        <article class="demo-card panel">
+          <div class="demo-head">
+            <div>
+              <h3>Scheduling Calendar</h3>
+              <span class="demo-tag">Corporate operations style</span>
+            </div>
+            <button class="btn btn-secondary btn-small" data-open="./demos/scheduler.html">Open Full</button>
+          </div>
+          <div class="iframe-wrap">
+            <iframe src="./demos/scheduler.html" title="Scheduler" loading="lazy"></iframe>
+          </div>
+        </article>
+
+        <article class="demo-card panel">
+          <div class="demo-head">
+            <div>
+              <h3>Task Tracker</h3>
+              <span class="demo-tag">Modern product style</span>
+            </div>
+            <button class="btn btn-secondary btn-small" data-open="./demos/task-tracker.html">Open Full</button>
+          </div>
+          <div class="iframe-wrap">
+            <iframe src="./demos/task-tracker.html" title="Task Tracker" loading="lazy"></iframe>
+          </div>
+        </article>
+
+        <article class="demo-card panel">
+          <div class="demo-head">
+            <div>
+              <h3>CRM Pipeline</h3>
+              <span class="demo-tag">Sales SaaS style</span>
+            </div>
+            <button class="btn btn-secondary btn-small" data-open="./demos/crm-pipeline.html">Open Full</button>
+          </div>
+          <div class="iframe-wrap">
+            <iframe src="./demos/crm-pipeline.html" title="CRM Pipeline" loading="lazy"></iframe>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="intake">
+      <div class="section-heading">
+        <p class="eyebrow">PROJECT INQUIRY</p>
+        <h2>Request a build</h2>
+        <p>Share the process that needs structure, and I will turn it into a clean working system.</p>
+      </div>
+
+      <div class="panel form-panel">
+        <form id="leadForm">
+          <div class="grid two">
+            <div>
+              <label>Your Name *</label>
+              <input name="leadName" required placeholder="Jane Doe" />
+            </div>
+            <div>
+              <label>Business Name</label>
+              <input name="company" placeholder="Acme Services" />
+            </div>
+          </div>
+
+          <div class="grid two">
+            <div>
+              <label>Email *</label>
+              <input name="email" type="email" required placeholder="name@email.com" />
+            </div>
+            <div>
+              <label>Phone</label>
+              <input name="phone" placeholder="(555) 555-5555" />
+            </div>
+          </div>
+
+          <div class="grid two">
+            <div>
+              <label>What process is messy?</label>
+              <input name="process" placeholder="Lead intake, scheduling, follow-up, payments..." />
+            </div>
+            <div>
+              <label>What should happen instead?</label>
+              <input name="desired" placeholder="Example: auto-follow-up + dashboard + clear ownership" />
+            </div>
+          </div>
+
+          <label>Where do things go wrong?</label>
+          <textarea name="pain" placeholder="Describe what breaks down, where tasks stall, or where customers fall through."></textarea>
+
+          <label>What do you want built?</label>
+          <select name="buildType">
+            <option>Lead Intake System (Sheets/Forms/Automation)</option>
+            <option>Simple CRM (Leads + Follow-Up + Pipeline)</option>
+            <option>Scheduling + Calendar Workflow</option>
+            <option>Task + KPI Dashboard</option>
+            <option>Virtual Training Module</option>
+            <option>Not sure — help me figure it out</option>
+          </select>
+
+          <input class="hidden" name="website" tabindex="-1" autocomplete="off" />
+
+          <div class="form-actions">
+            <button class="btn btn-primary" type="submit">Submit</button>
+            <button class="btn btn-secondary" type="button" id="clearBtn">Clear</button>
+            <span id="msg" class="msg"></span>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div>© <span id="year"></span> Axis Integrations</div>
+      <div>Systems • Automations • Dashboards • Training Modules</div>
+    </footer>
+  </main>
+
+  <div class="demo-modal" id="demoModal" aria-hidden="true">
+    <button class="dm-close" id="dmClose" aria-label="Close">×</button>
+    <div class="dm-frame">
+      <iframe id="dmIframe" title="Demo" loading="lazy"></iframe>
+    </div>
+  </div>
+
+  <script src="./script.js"></script>
+</body>
+</html>

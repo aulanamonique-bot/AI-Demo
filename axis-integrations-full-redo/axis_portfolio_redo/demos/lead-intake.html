@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<!-- saved from url=(0083)file:///C:/Users/Aulana%201/Downloads/pretty_lead_intake_to_sheets/lead_intake.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Lead Intake</title>
+  <style>
+    :root{
+      --bg:#1a1026;            /* deep plum background */
+      --card:#241833;          /* soft dark purple */
+      --muted:#b9a6cc;         /* muted lavender text */
+      --text:#f6f1fb;          /* soft off-white */
+      --accent:#ff6fb5;        /* signature pink */
+      --accent-soft:#ffb6d9;   /* blush highlight */
+      --border:#3a2754;        /* subtle purple border */
+      --ok:#8ee3c2;            /* soft mint */
+      --bad:#ff8a8a;           /* warm red */
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+      background: radial-gradient(
+        circle at top,
+        #2a1b3d 0%,
+        #1a1026 45%,
+        #12091c 100%
+      );
+      color:var(--text);
+      padding:24px;
+      display:flex;
+      justify-content:center;
+    }
+    .wrap{width:min(820px,100%);}
+    .top{
+      display:flex;align-items:flex-start;justify-content:space-between;gap:16px;
+      margin-bottom:16px;
+    }
+    h1{margin:0;font-size:24px;letter-spacing:.2px}
+    .sub{margin-top:6px;color:var(--muted);font-size:13px;line-height:1.35}
+    .badge{
+      border:1px solid var(--border);
+      background: linear-gradient(
+        135deg,
+        rgba(255,111,181,.15),
+        rgba(217,107,255,.15)
+      );
+      color:var(--text);
+      padding:8px 12px;border-radius:999px;
+      font-size:12px;
+      white-space:nowrap;
+    }
+    .card{
+      background: linear-gradient(180deg,#2b1d3f,#241833);
+      border:1px solid var(--border);
+      border-radius:20px;
+      padding:18px;
+      box-shadow:
+        0 20px 40px rgba(0,0,0,.45),
+        inset 0 1px 0 rgba(255,255,255,.04);
+    }
+    .grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+    }
+    @media (max-width:720px){ .grid{grid-template-columns:1fr;} }
+    label{display:block;font-weight:650;font-size:12px;color:var(--muted);margin:10px 0 6px}
+    input,select,textarea{
+      width:100%;
+      border:1px solid var(--border);
+      background:#1b1128;
+      color:var(--text);
+      padding:12px 14px;
+      border-radius:14px;
+      outline:none;
+      font-size:14px;
+    }
+    input:focus,select:focus,textarea:focus{border-color:rgba(255,111,181,.7);box-shadow:0 0 0 3px rgba(255,111,181,.16);}
+    textarea{resize:vertical;min-height:100px}
+    .actions{
+      display:flex;gap:10px;align-items:center;justify-content:flex-start;flex-wrap:wrap;
+      margin-top:14px;
+    }
+    button{
+      border:0;
+      background: linear-gradient(135deg,#ff6fb5,#d96bff);
+      color:#1a1026;
+      font-weight:800;
+      padding:12px 18px;
+      border-radius:14px;
+      cursor:pointer;
+      box-shadow: 0 10px 25px rgba(255,111,181,.35);
+    }
+    button.secondary{
+      background:transparent;
+      border:1px solid var(--border);
+      color:var(--text);
+      font-weight:700;
+    }
+    .msg{
+      font-size:13px;color:var(--muted);
+    }
+    .msg.ok{color:var(--ok)}
+    .msg.bad{color:var(--bad)}
+    .tiny{font-size:12px;color:var(--muted);margin-top:8px}
+    .hidden{display:none}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Lead Intake</h1>
+        <div class="sub"></div>
+      </div>
+      <div class="badge">Logo Here</div>
+    </div>
+
+    <div class="card">
+      <form id="leadForm">
+        <div class="grid">
+          <div>
+            <label>Lead Name *</label>
+            <input name="leadName" required="" placeholder="Jane Doe">
+          </div>
+          <div>
+            <label>Company</label>
+            <input name="company" placeholder="Acme Plumbing">
+          </div>
+        </div>
+
+        <div class="grid">
+          <div>
+            <label>Phone</label>
+            <input name="phone" placeholder="(555) 555-5555">
+          </div>
+          <div>
+            <label>Email</label>
+            <input name="email" type="email" placeholder="name@email.com">
+          </div>
+        </div>
+
+        <div class="grid">
+          <div>
+            <label>Source</label>
+            <select name="source">
+              <option>Call</option>
+              <option>Website</option>
+              <option>Referral</option>
+              <option>Social</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div>
+            <label>Status</label>
+            <select name="status">
+              <option>New</option>
+              <option>Contacted</option>
+              <option>Follow-Up Needed</option>
+              <option>Booked/Closed</option>
+              <option>Lost</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div>
+            <label>Service Needed</label>
+            <input name="serviceNeeded" placeholder="Pest, Termite, Lawn, HVAC…">
+          </div>
+          <div>
+            <label>Next Follow-Up (optional)</label>
+            <input name="nextFollowUp" type="date">
+          </div>
+        </div>
+
+        <div class="grid">
+          <div>
+            <label>Assigned To (optional)</label>
+            <input name="assignedTo" placeholder="Rep initials/name">
+          </div>
+          <div>
+            <label>Priority</label>
+            <select name="priority">
+              <option>Normal</option>
+              <option>High</option>
+              <option>Urgent</option>
+            </select>
+          </div>
+        </div>
+
+        <label>Notes</label>
+        <textarea name="notes" placeholder="Key details, objections, address, preferred contact time, etc."></textarea>
+
+        <!-- Honeypot (basic spam reduction) -->
+        <input class="hidden" name="website" tabindex="-1" autocomplete="off">
+
+        <div class="actions">
+          <button type="submit">Save Lead</button>
+          <button class="secondary" type="button" id="clearBtn">Clear</button>
+          <span id="msg" class="msg"></span>
+        </div>
+
+        
+      </form>
+    </div>
+
+    <script src="./Lead Intake_files/script.js"></script>
+  </div>
+
+
+</body></html>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CRM Pipeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f7fb;--panel:#ffffff;--line:#dbe3f0;--text:#152033;--muted:#66748b;--accent:#2f6fed;--accent2:#e8f0ff;--good:#1b9a59}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,sans-serif}button,input,select{font:inherit}
+.app{max-width:1380px;margin:0 auto;padding:24px}.top{display:flex;justify-content:space-between;gap:16px;align-items:end;flex-wrap:wrap;margin-bottom:18px}.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:800}.title{font-size:42px;line-height:1.04;margin:8px 0 0}.sub{color:var(--muted);max-width:720px}.btn{border:0;background:var(--accent);color:#fff;border-radius:12px;padding:12px 16px;font-weight:700;cursor:pointer}.ghost{background:#fff;color:var(--text);border:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 14px 34px rgba(22,34,56,.06)}.stat{padding:14px}.k{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}.v{font-size:28px;font-weight:800;margin-top:8px}
+.controls{display:grid;grid-template-columns:1.1fr 200px 200px auto;gap:10px;margin-bottom:14px}input,select{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--text)}
+.pipeline{display:grid;grid-template-columns:repeat(4,minmax(250px,1fr));gap:14px}.stage{padding:14px}.stage-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.stage h3{margin:0;font-size:16px}.count{font-size:12px;color:var(--muted);padding:6px 8px;border-radius:999px;background:var(--accent2)}.deal{padding:12px;border:1px solid var(--line);border-radius:14px;background:#fff;display:grid;gap:10px}.deal+.deal{margin-top:10px}.row{display:flex;justify-content:space-between;gap:10px;align-items:start}.name{font-weight:700;line-height:1.25}.company{font-size:13px;color:var(--muted)}.value{font-weight:800}.meta{font-size:12px;color:var(--muted)}.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{display:inline-flex;padding:5px 8px;border-radius:999px;font-size:11px;font-weight:700;background:var(--accent2);color:var(--accent)}.actions{display:flex;gap:8px;flex-wrap:wrap}.mini{padding:8px 10px;border-radius:10px;background:#fff;border:1px solid var(--line);cursor:pointer}
+.dialog-backdrop{position:fixed;inset:0;background:rgba(14,22,38,.36);display:none;align-items:center;justify-content:center;padding:18px}.dialog-backdrop.open{display:flex}.dialog{width:min(560px,100%);padding:18px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.dialog h4{margin:0 0 12px;font-size:22px}.dialog-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:14px}
+@media (max-width:1100px){.pipeline{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,1fr)}.controls{grid-template-columns:1fr 1fr}}
+@media (max-width:720px){.pipeline,.stats,.controls,.form-grid{grid-template-columns:1fr}.title{font-size:34px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div>
+      <div class="eyebrow">Sales Platform</div>
+      <h1 class="title">CRM Pipeline</h1>
+      <div class="sub">A cleaner sales workflow with realistic deal stages, owner assignments, values, filters, and movement between stages.</div>
+    </div>
+    <button class="btn" id="openCreate">Add Deal</button>
+  </div>
+  <div class="stats">
+    <div class="panel stat"><div class="k">Open Pipeline</div><div class="v" id="openVal">$0</div></div>
+    <div class="panel stat"><div class="k">Qualified Deals</div><div class="v" id="qualifiedCount">0</div></div>
+    <div class="panel stat"><div class="k">Close Rate</div><div class="v" id="closeRate">0%</div></div>
+    <div class="panel stat"><div class="k">Forecast</div><div class="v" id="forecastVal">$0</div></div>
+  </div>
+  <div class="controls">
+    <input id="search" placeholder="Search name, company, or owner">
+    <select id="ownerFilter"><option value="">All owners</option></select>
+    <select id="serviceFilter"><option value="">All services</option><option>CRM</option><option>Automation</option><option>Dashboard</option><option>Training</option></select>
+    <button class="btn ghost" id="resetFilters">Reset</button>
+  </div>
+  <div class="pipeline" id="pipe"></div>
+</div>
+
+<div class="dialog-backdrop" id="dialogWrap">
+  <div class="dialog panel">
+    <h4 id="dialogTitle">Add Deal</h4>
+    <div class="form-grid">
+      <div><label>Lead name</label><input id="fName"></div>
+      <div><label>Company</label><input id="fCompany"></div>
+      <div><label>Owner</label><input id="fOwner"></div>
+      <div><label>Value</label><input id="fValue" type="number" min="0" step="500"></div>
+      <div><label>Service</label><select id="fService"><option>CRM</option><option>Automation</option><option>Dashboard</option><option>Training</option></select></div>
+      <div><label>Stage</label><select id="fStage"><option>Lead</option><option>Qualified</option><option>Proposal</option><option>Closed</option></select></div>
+    </div>
+    <div class="dialog-actions">
+      <button class="btn ghost" id="cancelDialog">Cancel</button>
+      <button class="btn" id="saveDeal">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const stages=['Lead','Qualified','Proposal','Closed'];
+const dataSeed=[
+{id:1,name:'Maya Brooks',company:'Northline Services',owner:'Ava',value:4500,service:'Automation',stage:'Lead'},
+{id:2,name:'Jordan Pike',company:'Holloway Dental',owner:'Mia',value:8200,service:'CRM',stage:'Qualified'},
+{id:3,name:'Erin Woods',company:'Brightwell Roofing',owner:'Ava',value:12500,service:'Dashboard',stage:'Proposal'},
+{id:4,name:'Luis Grant',company:'Summit Care',owner:'Noah',value:6800,service:'Training',stage:'Closed'},
+{id:5,name:'Tessa Cole',company:'Harbor Home Group',owner:'Lena',value:9700,service:'CRM',stage:'Qualified'}
+];
+let deals=load(); let editingId=null;
+const pipe=document.getElementById('pipe'); const ownerFilter=document.getElementById('ownerFilter'); const serviceFilter=document.getElementById('serviceFilter'); const search=document.getElementById('search');
+function load(){try{return JSON.parse(localStorage.getItem('axis-crm-pipeline-v1'))||dataSeed}catch(e){return dataSeed}}
+function persist(){localStorage.setItem('axis-crm-pipeline-v1',JSON.stringify(deals))}
+function fmt(n){return new Intl.NumberFormat(undefined,{style:'currency',currency:'USD',maximumFractionDigits:0}).format(n||0)}
+function filtered(){const q=search.value.trim().toLowerCase();return deals.filter(d=>(!ownerFilter.value||d.owner===ownerFilter.value)&&(!serviceFilter.value||d.service===serviceFilter.value)&&(!q||`${d.name} ${d.company} ${d.owner}`.toLowerCase().includes(q)))}
+function renderOwners(){const owners=[...new Set(deals.map(d=>d.owner).filter(Boolean))].sort();ownerFilter.innerHTML='<option value="">All owners</option>'+owners.map(o=>`<option ${ownerFilter.value===o?'selected':''}>${o}</option>`).join('')}
+function render(){renderOwners();const list=filtered();pipe.innerHTML='';stages.forEach(stage=>{const items=list.filter(d=>d.stage===stage);const sec=document.createElement('section');sec.className='panel stage';sec.innerHTML=`<div class="stage-head"><h3>${stage}</h3><span class="count">${items.length}</span></div>`;items.forEach(d=>{const i=stages.indexOf(d.stage);const canLeft=i>0, canRight=i<stages.length-1;const card=document.createElement('article');card.className='deal';card.innerHTML=`<div class="row"><div><div class="name">${esc(d.name)}</div><div class="company">${esc(d.company)}</div></div><div class="value">${fmt(d.value)}</div></div><div class="chips"><span class="chip">${esc(d.service)}</span><span class="chip">Owner: ${esc(d.owner)}</span></div><div class="meta">Next action: ${stage==='Lead'?'intro call':stage==='Qualified'?'scope review':stage==='Proposal'?'decision follow-up':'kickoff onboarding'}</div><div class="actions">${canLeft?'<button class="mini left">← Move</button>':''}${canRight?'<button class="mini right">Move →</button>':''}<button class="mini edit">Edit</button><button class="mini del">Delete</button></div>`; if(canLeft) card.querySelector('.left').onclick=()=>move(d,-1); if(canRight) card.querySelector('.right').onclick=()=>move(d,1); card.querySelector('.edit').onclick=()=>openDialog(d); card.querySelector('.del').onclick=()=>{deals=deals.filter(x=>x.id!==d.id);persist();render()}; sec.appendChild(card)}); pipe.appendChild(sec)}); renderStats()}
+function renderStats(){const open=deals.filter(d=>d.stage!=='Closed').reduce((a,b)=>a+b.value,0); const qualified=deals.filter(d=>d.stage==='Qualified').length; const closed=deals.filter(d=>d.stage==='Closed').length; const rate=Math.round((closed/Math.max(deals.length,1))*100); const forecast=deals.reduce((sum,d)=>sum + d.value*(d.stage==='Proposal'?0.7:d.stage==='Qualified'?0.45:d.stage==='Lead'?0.2:1),0); document.getElementById('openVal').textContent=fmt(open); document.getElementById('qualifiedCount').textContent=qualified; document.getElementById('closeRate').textContent=`${rate}%`; document.getElementById('forecastVal').textContent=fmt(Math.round(forecast))}
+function move(d,delta){d.stage=stages[stages.indexOf(d.stage)+delta];persist();render()}
+const wrap=document.getElementById('dialogWrap');
+function openDialog(d){editingId=d?.id||null;document.getElementById('dialogTitle').textContent=editingId?'Edit Deal':'Add Deal';document.getElementById('fName').value=d?.name||'';document.getElementById('fCompany').value=d?.company||'';document.getElementById('fOwner').value=d?.owner||'';document.getElementById('fValue').value=d?.value||'';document.getElementById('fService').value=d?.service||'CRM';document.getElementById('fStage').value=d?.stage||'Lead';wrap.classList.add('open')}
+function closeDialog(){wrap.classList.remove('open');editingId=null}
+function val(id){return document.getElementById(id).value}
+function save(){const obj={name:val('fName'),company:val('fCompany'),owner:val('fOwner'),value:Number(val('fValue')||0),service:val('fService'),stage:val('fStage')};if(!obj.name.trim()) return; if(editingId){Object.assign(deals.find(d=>d.id===editingId),obj)} else {deals.unshift({id:Date.now(),...obj})} persist(); closeDialog(); render()}
+function esc(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+['search','serviceFilter'].forEach(id=>document.getElementById(id).addEventListener('input',render)); ownerFilter.addEventListener('change',render); document.getElementById('resetFilters').onclick=()=>{search.value='';ownerFilter.value='';serviceFilter.value='';render()}; document.getElementById('openCreate').onclick=()=>openDialog(); document.getElementById('cancelDialog').onclick=closeDialog; document.getElementById('saveDeal').onclick=save; wrap.addEventListener('click',e=>{if(e.target===wrap) closeDialog()}); render();
+</script>
+</body>
+</html>

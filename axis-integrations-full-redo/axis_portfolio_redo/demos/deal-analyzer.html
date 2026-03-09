@@ -1,0 +1,746 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Real Estate Deal Analyzer</title>
+  <style>
+    :root{
+      /* Ultra-tech palette */
+      --bg0:#060b18;
+      --bg1:#0b1536;
+      --panel: rgba(12, 22, 58, .78);
+      --panel2: rgba(10, 18, 44, .62);
+      --stroke: rgba(120, 170, 255, .22);
+      --stroke2: rgba(255, 165, 72, .22);
+      --text:#eaf2ff;
+      --muted: rgba(234,242,255,.72);
+      --blue:#44a6ff;
+      --blue2:#2e6bff;
+      --orange:#ff8a2b;
+      --orange2:#ffb14a;
+      --good:#2ef2a1;
+      --shadow: 0 18px 55px rgba(0,0,0,.55);
+      --radius: 18px;
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color: var(--text);
+      background:
+        radial-gradient(1200px 600px at 15% 20%, rgba(68,166,255,.20), transparent 60%),
+        radial-gradient(1000px 600px at 80% 35%, rgba(255,138,43,.18), transparent 60%),
+        radial-gradient(900px 540px at 55% 85%, rgba(46,242,161,.10), transparent 60%),
+        linear-gradient(135deg, var(--bg0), var(--bg1));
+      padding: 26px 18px;
+    }
+
+    /* subtle tech grid */
+    body:before{
+      content:"";
+      position:fixed; inset:0;
+      background-image:
+        linear-gradient(rgba(120,170,255,.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(120,170,255,.06) 1px, transparent 1px);
+      background-size: 34px 34px;
+      mask-image: radial-gradient(900px 520px at 35% 25%, rgba(0,0,0,.9), transparent 70%);
+      pointer-events:none;
+      opacity:.9;
+    }
+
+    .sheet{ max-width: 1120px; margin: 0 auto; position:relative; }
+    .topbar{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:14px; margin-bottom: 14px; flex-wrap:wrap;
+    }
+
+    .brand{
+      display:flex; align-items:center; gap:14px;
+    }
+    .mark{
+      width:46px; height:46px; border-radius: 14px;
+      background:
+        radial-gradient(circle at 30% 30%, rgba(255,255,255,.25), transparent 45%),
+        linear-gradient(135deg, rgba(68,166,255,.95), rgba(46,107,255,.65));
+      box-shadow: 0 10px 35px rgba(46,107,255,.35);
+      border: 1px solid rgba(120,170,255,.35);
+      position:relative;
+    }
+    .mark:after{
+      content:"";
+      position:absolute; inset:11px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,177,74,.45);
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,.25);
+    }
+
+    h1{
+      margin:0;
+      font-size: 20px;
+      letter-spacing: .16em;
+      font-weight: 900;
+    }
+    .sub{
+      margin:2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+      letter-spacing:.02em;
+    }
+
+    .btnRow{ display:flex; gap:10px; flex-wrap:wrap; }
+    button{
+      border:0; cursor:pointer;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-weight: 900;
+      letter-spacing:.02em;
+      color: var(--text);
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(120,170,255,.20);
+      box-shadow: 0 12px 35px rgba(0,0,0,.35);
+      backdrop-filter: blur(10px);
+      transition: transform .08s ease, border-color .15s ease, background .15s ease;
+    }
+    button:hover{ transform: translateY(-1px); border-color: rgba(120,170,255,.38); }
+    button:active{ transform: translateY(0px) scale(.99); }
+
+    .btn-clear{
+      background: linear-gradient(135deg, rgba(255,138,43,.92), rgba(255,177,74,.62));
+      border: 1px solid rgba(255,177,74,.35);
+      box-shadow: 0 16px 45px rgba(255,138,43,.18);
+      color: #0a1026;
+    }
+    .btn-copy{
+      background: linear-gradient(135deg, rgba(68,166,255,.92), rgba(46,107,255,.62));
+      border: 1px solid rgba(120,170,255,.35);
+      box-shadow: 0 16px 45px rgba(46,107,255,.18);
+      color: #051026;
+    }
+
+    .grid{ display:grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 980px){ .grid{ grid-template-columns: 1fr; } }
+
+    .section{
+      border-radius: var(--radius);
+      overflow:hidden;
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      border: 1px solid rgba(120,170,255,.16);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+    .section .header{
+      padding: 12px 14px;
+      font-weight: 950;
+      font-size: 13px;
+      letter-spacing:.14em;
+      text-transform: uppercase;
+      background:
+        linear-gradient(90deg, rgba(68,166,255,.18), rgba(255,138,43,.12));
+      border-bottom: 1px solid rgba(120,170,255,.16);
+    }
+
+    .rows{ display:grid; grid-template-columns: 1.15fr 1fr; }
+    .row{ display:contents; }
+    .label{
+      padding: 10px 14px;
+      border-top: 1px solid rgba(120,170,255,.10);
+      font-weight: 850;
+      font-size: 13px;
+      color: rgba(234,242,255,.85);
+    }
+    .cell{
+      padding: 8px 12px;
+      border-top: 1px solid rgba(120,170,255,.10);
+      border-left: 1px solid rgba(120,170,255,.10);
+      display:flex; align-items:center;
+    }
+
+    input[type="number"], input[type="text"], input[type="date"], input[type="time"], select, textarea{
+      width:100%;
+      border-radius: 14px;
+      padding: 10px 12px;
+      color: var(--text);
+      background: rgba(6,11,24,.62);
+      border: 1px solid rgba(120,170,255,.18);
+      outline:none;
+      font-size: 14px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+    }
+    textarea{ min-height: 96px; resize: vertical; }
+    input::placeholder, textarea::placeholder{ color: rgba(234,242,255,.40); }
+
+    /* remove number spinners */
+    input[type=number]::-webkit-outer-spin-button,
+    input[type=number]::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+    input[type=number]{ -moz-appearance:textfield; }
+
+    .in-blue input, .in-blue select{ border-color: rgba(120,170,255,.28); background: rgba(8,14,32,.66); }
+    .in-orange input, .in-orange select{ border-color: rgba(255,177,74,.28); background: rgba(16,12,18,.54); }
+
+    .out{
+      width:100%;
+      border-radius: 14px;
+      padding: 10px 12px;
+      border: 1px solid rgba(120,170,255,.18);
+      background: rgba(6,11,24,.52);
+      font-weight: 950;
+      font-size: 15px;
+      letter-spacing:.01em;
+    }
+    .out.small{ font-size: 14px; }
+    .out.good{ border-color: rgba(46,242,161,.28); background: rgba(0, 255, 172, .08); }
+
+    .full{ grid-column: 1 / -1; }
+
+    /* Customer card */
+    .customer-card{
+      grid-column: 1 / -1;
+      border-radius: calc(var(--radius) + 4px);
+      overflow:hidden;
+      border: 1px solid rgba(120,170,255,.18);
+      background:
+        radial-gradient(900px 520px at 25% 15%, rgba(68,166,255,.16), transparent 60%),
+        radial-gradient(900px 520px at 85% 35%, rgba(255,138,43,.12), transparent 60%),
+        linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+    .customer-head{ padding: 16px 16px 10px; }
+    .customer-head h2{ margin:0; font-size: 16px; letter-spacing:.08em; text-transform:uppercase; font-weight: 950; }
+    .customer-head p{ margin:6px 0 0; font-size: 12px; color: var(--muted); font-weight:700; }
+
+    .customer-body{
+      padding: 12px 16px 16px;
+      display:grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 12px;
+    }
+    .field{ grid-column: span 6; min-width:0; }
+    .field.quarter{ grid-column: span 3; }
+    .field.full{ grid-column: 1 / -1; }
+    .field label{
+      display:block;
+      margin: 0 0 7px;
+      font-size: 11px;
+      letter-spacing:.10em;
+      text-transform: uppercase;
+      font-weight: 950;
+      color: rgba(234,242,255,.78);
+    }
+    .field input,.field select,.field textarea{
+      border-radius: 14px;
+      background: rgba(6,11,24,.60);
+      border: 1px solid rgba(120,170,255,.18);
+    }
+    @media (max-width: 900px){
+      .customer-body{ grid-template-columns: 1fr; }
+      .field, .field.quarter, .field.full{ grid-column: 1 / -1; }
+    }
+
+    /* Checklist pills */
+    .checklist-wrap{
+      grid-column: 1 / -1;
+      border-radius: calc(var(--radius) + 4px);
+      padding: 12px 14px;
+      border: 1px dashed rgba(255,177,74,.28);
+      background: rgba(255,138,43,.06);
+      box-shadow: 0 14px 40px rgba(0,0,0,.35);
+      backdrop-filter: blur(10px);
+    }
+    .checklist-title{
+      font-weight: 950;
+      font-size: 11px;
+      letter-spacing:.16em;
+      text-transform: uppercase;
+      color: rgba(234,242,255,.78);
+      margin: 0 0 10px;
+    }
+    .checklist-row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    .chk{
+      display:inline-flex; align-items:center; gap:8px;
+      padding: 9px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(120,170,255,.18);
+      background: rgba(6,11,24,.50);
+      font-weight: 950;
+      letter-spacing:.06em;
+      font-size: 12px;
+      user-select:none;
+    }
+    .chk input{ width: 18px; height: 18px; accent-color: var(--orange); cursor:pointer; }
+
+    /* tiers table */
+    details{ padding: 12px 14px 14px; border-top: 1px solid rgba(120,170,255,.10); }
+    details summary{ cursor:pointer; font-weight: 950; letter-spacing:.06em; color: rgba(234,242,255,.86); }
+    table{ width:100%; border-collapse: collapse; margin-top: 10px; font-size: 12px; overflow:hidden; border-radius: 14px; }
+    th, td{ border:1px solid rgba(120,170,255,.12); padding: 9px 10px; text-align:left; }
+    th{
+      background: rgba(68,166,255,.10);
+      font-weight: 950;
+      letter-spacing:.10em;
+      text-transform: uppercase;
+      color: rgba(234,242,255,.86);
+    }
+    .right{text-align:right;}
+    .tierTag{
+      display:inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 950;
+      letter-spacing:.06em;
+      border: 1px solid rgba(255,177,74,.18);
+      background: rgba(255,138,43,.08);
+    }
+
+    .bundleTotals{ display:grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 12px 14px 14px; }
+    @media (max-width: 980px){ .bundleTotals{ grid-template-columns: 1fr; } }
+    .miniLabel{
+      font-size: 11px;
+      color: rgba(234,242,255,.72);
+      text-transform: uppercase;
+      letter-spacing:.14em;
+      font-weight: 950;
+      margin-bottom: 8px;
+    }
+
+    /* Screenshot-friendly footer note (subtle) */
+    .foot{
+      margin-top: 12px;
+      color: rgba(234,242,255,.38);
+      font-size: 11px;
+      letter-spacing:.04em;
+      text-align:right;
+      user-select:none;
+    }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <div class="topbar">
+      <div class="brand">
+        <div class="mark" aria-hidden="true"></div>
+        <div>
+          <h1>DEAL ANALYZER</h1>
+          <div class="sub">Real estate deal analyzer • flip / wholesale</div>
+        </div>
+      </div>
+      <div class="btnRow">
+        <button class="btn-clear" type="button" id="clearBtn">NEW LEAD (Clear)</button>
+        <button class="btn-copy" type="button" id="copyBtn">Copy Deal Summary</button>
+      </div>
+    </div>
+
+    <div class="grid">
+
+      <!-- Lead / Seller Info -->
+      <section class="customer-card" id="leadInfo">
+        <div class="customer-head">
+          <h2>Lead info</h2>
+          <p>Basic call notes + property snapshot.</p>
+        </div>
+
+        <div class="customer-body">
+          <div class="field quarter">
+            <label>Date</label>
+            <input id="leadDate" type="date" />
+          </div>
+
+          <div class="field quarter">
+            <label>Time</label>
+            <input id="leadTime" type="time" />
+          </div>
+
+          <div class="field" style="grid-column: span 6;">
+            <label>Lead Source</label>
+            <input id="leadSource" type="text" placeholder="Inbound / PPC / Cold call / Referral" />
+          </div>
+
+          <div class="field">
+            <label>Seller Name</label>
+            <input id="sellerName" type="text" placeholder="First + Last" />
+          </div>
+
+          <div class="field">
+            <label>Phone</label>
+            <input id="sellerPhone" type="text" placeholder="(###) ###-####" />
+          </div>
+
+          <div class="field">
+            <label>Email</label>
+            <input id="sellerEmail" type="text" placeholder="name@email.com" />
+          </div>
+
+          <div class="field">
+            <label>Exit strategy</label>
+            <select id="strategy">
+              <option value="flip" selected>Fix & Flip</option>
+              <option value="wholesale">Wholesale</option>
+            </select>
+          </div>
+
+          <div class="field full">
+            <label>Property Address</label>
+            <input id="propAddress" type="text" placeholder="Street, City, State, ZIP" />
+          </div>
+
+          <div class="field quarter">
+            <label>Beds/Baths</label>
+            <input id="propBedsBaths" type="text" placeholder="3/2" />
+          </div>
+
+          <div class="field quarter">
+            <label>SqFt</label>
+            <input id="propSqft" type="number" min="0" step="1" placeholder="e.g., 1650" />
+          </div>
+
+          <div class="field quarter">
+            <label>Year built</label>
+            <input id="propYear" type="number" min="0" step="1" placeholder="e.g., 1987" />
+          </div>
+
+          <div class="field quarter">
+            <label>Occupancy</label>
+            <select id="propOcc">
+              <option value="" selected></option>
+              <option>Owner occupied</option>
+              <option>Tenant occupied</option>
+              <option>Vacant</option>
+            </select>
+          </div>
+
+          <div class="field full">
+            <label>Notes</label>
+            <textarea id="leadNotes" placeholder="Motivation, condition highlights, repairs, timeline, decision makers, price anchoring..."></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sales-call checklist -->
+      <section class="checklist-wrap" id="checklist">
+        <div class="checklist-title">Sales call essentials</div>
+        <div class="checklist-row" aria-label="Horizontal checklist">
+          <label class="chk"><input id="chkMot" type="checkbox" /> Motivation</label>
+          <label class="chk"><input id="chkBasics" type="checkbox" /> Property Basics</label>
+          <label class="chk"><input id="chkScope" type="checkbox" /> Scope of Work</label>
+          <label class="chk"><input id="chkTimeline" type="checkbox" /> Timeline</label>
+          <label class="chk"><input id="chkNumbers" type="checkbox" /> Price + Numbers</label>
+          <label class="chk"><input id="chkNext" type="checkbox" /> Next Steps</label>
+        </div>
+      </section>
+
+      <!-- Core Deal Inputs -->
+      <div class="section">
+        <div class="header">Deal inputs</div>
+        <div class="rows">
+          <div class="row">
+            <div class="label">ARV (after repair value)</div>
+            <div class="cell in-blue">
+              <input id="arv" type="number" min="0" step="1000" placeholder="e.g., 285000" />
+            </div>
+          </div>
+          <div class="row">
+            <div class="label">Seller price / contract price</div>
+            <div class="cell in-blue">
+              <input id="purchase" type="number" min="0" step="1000" placeholder="e.g., 165000" />
+            </div>
+          </div>
+          <div class="row">
+            <div class="label">Rehab budget</div>
+            <div class="cell in-blue">
+              <input id="rehab" type="number" min="0" step="1000" placeholder="e.g., 35000" />
+            </div>
+          </div>
+          <div class="row">
+            <div class="label">Holding months</div>
+            <div class="cell in-blue">
+              <input id="holdMonths" type="number" min="0" step="1" value="6" />
+            </div>
+          </div>
+          <div class="row">
+            <div class="label">Monthly holding costs (tax/ins/utilities)</div>
+            <div class="cell in-blue">
+              <input id="holdMonthly" type="number" min="0" step="50" value="350" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Costs + Assumptions -->
+      <div class="section">
+        <div class="header">Costs + assumptions</div>
+        <div class="rows">
+          <div class="row">
+            <div class="label">Agent/commission on sale (%)</div>
+            <div class="cell in-orange">
+              <input id="agentPct" type="number" min="0" step="0.1" value="5.0" />
+            </div>
+          </div>
+          <div class="row">
+            <div class="label">Closing costs on sale (%)</div>
+            <div class="cell in-orange">
+              <input id="sellClosePct" type="number" min="0" step="0.1" value="2.0" />
+            </div>
+          </div>
+          <div class="row">
+            <div class="label">Closing costs on purchase (%)</div>
+            <div class="cell in-orange">
+              <input id="buyClosePct" type="number" min="0" step="0.1" value="2.0" />
+            </div>
+          </div>
+          <div class="row">
+            <div class="label">Desired profit target</div>
+            <div class="cell in-orange">
+              <input id="targetProfit" type="number" min="0" step="1000" value="30000" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Financing -->
+      <div class="section full">
+        <div class="header">Financing</div>
+        <div class="rows">
+          <div class="row">
+            <div class="label">Financing type</div>
+            <div class="cell in-blue">
+              <select id="finType">
+                <option value="cash" selected>Cash</option>
+                <option value="loan">Loan / Hard money</option>
+              </select>
+            </div>
+          </div>
+          <div class="row">
+            <div class="label">Down payment (%)</div>
+            <div class="cell in-blue">
+              <input id="downPct" type="number" min="0" max="100" step="1" value="20" />
+            </div>
+          </div>
+          <div class="row">
+            <div class="label">Interest rate (%)</div>
+            <div class="cell in-blue">
+              <input id="intPct" type="number" min="0" step="0.25" value="12" />
+            </div>
+          </div>
+          <div class="row">
+            <div class="label">Points (%)</div>
+            <div class="cell in-blue">
+              <input id="pointsPct" type="number" min="0" step="0.25" value="2" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Outputs -->
+      <div class="section">
+        <div class="header">Results</div>
+        <div class="rows">
+          <div class="row">
+            <div class="label">Net sale proceeds (after agent + sale closing)</div>
+            <div class="cell"><div class="out" id="netProceeds">$0.00</div></div>
+          </div>
+          <div class="row">
+            <div class="label">Total project cost</div>
+            <div class="cell"><div class="out good" id="totalCost">$0.00</div></div>
+          </div>
+          <div class="row">
+            <div class="label">Estimated profit</div>
+            <div class="cell"><div class="out good" id="profit">$0.00</div></div>
+          </div>
+          <div class="row">
+            <div class="label">Cash needed (rough)</div>
+            <div class="cell"><div class="out" id="cashNeeded">$0.00</div></div>
+          </div>
+          <div class="row">
+            <div class="label">ROI on cash</div>
+            <div class="cell"><div class="out small" id="roiPct">0%</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="header">Offer guidance</div>
+        <div class="rows">
+          <div class="row">
+            <div class="label">Max Allowable Offer (MAO) for target profit</div>
+            <div class="cell"><div class="out good" id="mao">$0.00</div></div>
+          </div>
+          <div class="row">
+            <div class="label">Spread vs seller price</div>
+            <div class="cell"><div class="out" id="spread">$0.00</div></div>
+          </div>
+          <div class="row">
+            <div class="label">Wholesale assignment fee (if wholesaling)</div>
+            <div class="cell in-orange">
+              <input id="assignFee" type="number" min="0" step="500" value="10000" />
+            </div>
+          </div>
+          <div class="row">
+            <div class="label">Wholesale buyer price (seller + assignment)</div>
+            <div class="cell"><div class="out" id="buyerPrice">$0.00</div></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="foot"></div>
+  </div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  function n(v){
+    const x = parseFloat(v);
+    return Number.isFinite(x) ? x : 0;
+  }
+  function money(v){
+    const x = Number.isFinite(v) ? v : 0;
+    return x.toLocaleString(undefined, {style:'currency', currency:'USD'});
+  }
+  function pct(v){ return n(v)/100; }
+  function clamp01(x){ return Math.max(0, Math.min(1, x)); }
+
+  function calc(){
+    const strategy = $('strategy').value;
+
+    const ARV = n($('arv').value);
+    const P = n($('purchase').value);
+    const rehab = n($('rehab').value);
+
+    const holdMonths = n($('holdMonths').value);
+    const holdMonthly = n($('holdMonthly').value);
+    const holding = holdMonths * holdMonthly;
+
+    const agent = clamp01(pct($('agentPct').value));
+    const sellClose = clamp01(pct($('sellClosePct').value));
+    const buyClose = clamp01(pct($('buyClosePct').value));
+    const targetProfit = n($('targetProfit').value);
+
+    const finType = $('finType').value;
+    const down = clamp01(pct($('downPct').value));
+    const intRate = clamp01(pct($('intPct').value));
+    const points = clamp01(pct($('pointsPct').value));
+
+    // Sale proceeds
+    const netProceeds = ARV * (1 - agent - sellClose);
+    $('netProceeds').textContent = money(netProceeds);
+
+    // Financing pieces (assume interest-only; paid monthly from cash)
+    const loanAmt = (finType === 'loan') ? (P * (1 - down)) : 0;
+    const pointsCost = (finType === 'loan') ? (loanAmt * points) : 0;
+    const interestCost = (finType === 'loan') ? (loanAmt * intRate/12 * holdMonths) : 0;
+
+    const buyCloseCost = P * buyClose;
+
+    // Total project cost (what leaves the deal, not just cash invested)
+    const totalCost = P + buyCloseCost + rehab + holding + pointsCost + interestCost;
+
+    // Profit
+    const profit = netProceeds - totalCost;
+
+    // Cash needed (rough): cash purchase => everything. loan => down + buy closing + rehab + holding + points + interest
+    const cashNeeded = (finType === 'loan')
+      ? (P*down + buyCloseCost + rehab + holding + pointsCost + interestCost)
+      : totalCost;
+
+    const roi = (cashNeeded > 0) ? (profit / cashNeeded) : 0;
+
+    $('totalCost').textContent = money(totalCost);
+    $('profit').textContent = money(profit);
+    $('cashNeeded').textContent = money(cashNeeded);
+    $('roiPct').textContent = (roi*100).toFixed(1) + '%';
+
+    // MAO math (solves for P):
+    // ProfitTarget = netProceeds - [ P + buyClose*P + rehab + holding + points*(1-down)*P + interestFactor*(1-down)*P ]
+    // interestFactor = intRate/12*holdMonths
+    const interestFactor = (finType === 'loan') ? (intRate/12*holdMonths) : 0;
+    const coef = 1 + buyClose + (finType === 'loan' ? ((1 - down) * (points + interestFactor)) : 0);
+
+    const fixed = rehab + holding;
+    const mao = (coef > 0) ? ((netProceeds - fixed - targetProfit) / coef) : 0;
+
+    $('mao').textContent = money(mao);
+
+    const spread = mao - P;
+    $('spread').textContent = money(spread);
+
+    const assignFee = n($('assignFee').value);
+    const buyerPrice = P + assignFee;
+    $('buyerPrice').textContent = money(buyerPrice);
+
+    // Copy summary line
+    let summary = '';
+    if(strategy === 'flip'){
+      summary =
+        `ARV ${money(ARV)} | Offer ${money(P)} | Rehab ${money(rehab)} | Hold ${holdMonths}mo (${money(holding)}) | Profit ${money(profit)} | Cash ${money(cashNeeded)} | ROI ${(roi*100).toFixed(1)}% | MAO ${money(mao)}`;
+    } else {
+      summary =
+        `Wholesale | ARV ${money(ARV)} | Seller ${money(P)} | Rehab ${money(rehab)} | Buyer ${money(buyerPrice)} (Fee ${money(assignFee)}) | Flip MAO ${money(mao)} | Spread ${money(spread)}`;
+    }
+    $('copyBtn').dataset.quote = summary;
+  }
+
+  function clearAll(){
+    // Lead fields
+    ['leadDate','leadTime','leadSource','sellerName','sellerPhone','sellerEmail','propAddress','propBedsBaths','propSqft','propYear','propOcc','leadNotes']
+      .forEach(id=>{ const el=$(id); if(el) el.value=''; });
+
+    // Checklist
+    ['chkMot','chkBasics','chkScope','chkTimeline','chkNumbers','chkNext']
+      .forEach(id=>{ const el=$(id); if(el) el.checked=false; });
+
+    // Deal inputs
+    $('strategy').value = 'flip';
+    $('arv').value = '';
+    $('purchase').value = '';
+    $('rehab').value = '';
+    $('holdMonths').value = '6';
+    $('holdMonthly').value = '350';
+
+    // Assumptions
+    $('agentPct').value = '5.0';
+    $('sellClosePct').value = '2.0';
+    $('buyClosePct').value = '2.0';
+    $('targetProfit').value = '30000';
+
+    // Financing
+    $('finType').value = 'cash';
+    $('downPct').value = '20';
+    $('intPct').value = '12';
+    $('pointsPct').value = '2';
+
+    // Wholesale
+    $('assignFee').value = '10000';
+
+    calc();
+  }
+
+  function copyDeal(){
+    const text = $('copyBtn').dataset.quote || '';
+    if(!text) return;
+    navigator.clipboard.writeText(text).then(()=>{
+      const btn = $('copyBtn');
+      const old = btn.textContent;
+      btn.textContent = 'Copied';
+      setTimeout(()=>btn.textContent = old, 900);
+    }).catch(()=>{ alert('Copy failed. You can select and copy manually.'); });
+  }
+
+  // Wire events
+  [
+    'strategy','arv','purchase','rehab','holdMonths','holdMonthly',
+    'agentPct','sellClosePct','buyClosePct','targetProfit',
+    'finType','downPct','intPct','pointsPct','assignFee'
+  ].forEach(id => $(id).addEventListener('input', calc));
+
+  $('clearBtn').addEventListener('click', clearAll);
+  $('copyBtn').addEventListener('click', copyDeal);
+
+  // Init
+  calc();
+</script>
+</body>
+</html>

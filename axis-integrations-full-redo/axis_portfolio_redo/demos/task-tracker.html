@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Task Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1220;--panel:#121c30;--panel2:#18243d;--line:#263450;--text:#ebf1ff;--muted:#98a7c0;--accent:#7c8cff;--accent2:#36c5f0;--good:#39b97c;--warn:#ffb44d;--bad:#ff6e6e}
+*{box-sizing:border-box}body{margin:0;font-family:'Space Grotesk',sans-serif;background:linear-gradient(180deg,#0b1220,#0f1728);color:var(--text)}
+.app{max-width:1400px;margin:0 auto;padding:24px}.top{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:18px}.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);font-weight:700}.title{font-size:42px;line-height:1.02;margin:8px 0 0}.sub{color:var(--muted);max-width:720px}
+.controls{display:grid;grid-template-columns:1.2fr repeat(3,180px) auto;gap:10px;margin:18px 0}.panel{background:rgba(18,28,48,.92);border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 50px rgba(0,0,0,.28)}
+input,select,button,textarea{font:inherit}input,select,textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#0d1629;color:var(--text);outline:none}button{cursor:pointer}.btn{border:0;background:linear-gradient(135deg,var(--accent),#5b6df6);color:#fff;border-radius:12px;padding:12px 16px;font-weight:700}.btn.ghost{background:#0d1629;border:1px solid var(--line);color:var(--text)}
+.board{display:grid;grid-template-columns:repeat(4,minmax(250px,1fr));gap:14px}.col{padding:14px;min-height:460px}.col-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.col h3{margin:0;font-size:16px}.count{font-size:12px;color:var(--muted);padding:6px 9px;border-radius:999px;background:#0d1629;border:1px solid var(--line)}.drop{display:grid;gap:12px}
+.card{background:linear-gradient(180deg,#1a2742,#152038);border:1px solid #2c3d64;border-radius:16px;padding:12px;box-shadow:0 12px 24px rgba(0,0,0,.16)}.card-top{display:flex;justify-content:space-between;gap:10px;align-items:start}.task{font-size:15px;font-weight:700;line-height:1.25}.meta{color:var(--muted);font-size:12px;margin-top:6px}.pill{display:inline-flex;padding:5px 8px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid transparent}.p-high{background:rgba(255,110,110,.12);border-color:rgba(255,110,110,.3);color:#ffb1b1}.p-med{background:rgba(255,180,77,.12);border-color:rgba(255,180,77,.3);color:#ffd39a}.p-low{background:rgba(57,185,124,.12);border-color:rgba(57,185,124,.3);color:#a9ebca}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.mini{padding:8px 10px;border-radius:10px;background:#0d1629;border:1px solid var(--line);color:var(--text);font-size:12px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 14px}.stat{padding:14px}.stat .k{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}.stat .v{font-size:28px;font-weight:700;margin-top:8px}
+.dialog-backdrop{position:fixed;inset:0;background:rgba(4,8,18,.62);display:none;align-items:center;justify-content:center;padding:18px}.dialog-backdrop.open{display:flex}.dialog{width:min(560px,100%);padding:18px}.dialog h4{margin:0 0 12px;font-size:22px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.dialog-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:14px}
+@media (max-width:1100px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,1fr)}.controls{grid-template-columns:1fr 1fr}}
+@media (max-width:720px){.title{font-size:34px}.board,.stats,.controls,.form-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div>
+      <div class="eyebrow">Operations Dashboard</div>
+      <h1 class="title">Task Tracker</h1>
+      <div class="sub">A cleaner internal operations board with owner, due date, priority, quick filtering, and workflow movement.</div>
+    </div>
+    <button class="btn" id="openCreate">Add Task</button>
+  </div>
+
+  <div class="stats">
+    <div class="panel stat"><div class="k">Open Tasks</div><div class="v" id="openCount">0</div></div>
+    <div class="panel stat"><div class="k">Due This Week</div><div class="v" id="dueCount">0</div></div>
+    <div class="panel stat"><div class="k">High Priority</div><div class="v" id="highCount">0</div></div>
+    <div class="panel stat"><div class="k">Completion</div><div class="v" id="donePct">0%</div></div>
+  </div>
+
+  <div class="controls">
+    <input id="search" placeholder="Search tasks, owners, or notes">
+    <select id="ownerFilter"><option value="">All owners</option></select>
+    <select id="priorityFilter"><option value="">All priorities</option><option>High</option><option>Medium</option><option>Low</option></select>
+    <select id="stageFilter"><option value="">All stages</option><option>Backlog</option><option>In Progress</option><option>Review</option><option>Done</option></select>
+    <button class="btn ghost" id="resetFilters">Reset</button>
+  </div>
+
+  <div class="board" id="board"></div>
+</div>
+
+<div class="dialog-backdrop" id="dialogWrap">
+  <div class="dialog panel">
+    <h4 id="dialogTitle">Add Task</h4>
+    <div class="form-grid">
+      <div><label>Task</label><input id="fTask"></div>
+      <div><label>Owner</label><input id="fOwner"></div>
+      <div><label>Due date</label><input id="fDue" type="date"></div>
+      <div><label>Priority</label><select id="fPriority"><option>High</option><option selected>Medium</option><option>Low</option></select></div>
+    </div>
+    <div style="margin-top:12px"><label>Notes</label><textarea id="fNotes" rows="4" placeholder="Context, blockers, next action..."></textarea></div>
+    <div class="dialog-actions">
+      <button class="btn ghost" id="cancelDialog">Cancel</button>
+      <button class="btn" id="saveTask">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const stages=['Backlog','In Progress','Review','Done'];
+let editingId=null;
+const seed=[
+{id:1,task:'Finalize route board update',owner:'Ava',due:addDays(2),priority:'High',stage:'In Progress',notes:'CSR changes and assignment logic review.'},
+{id:2,task:'Record onboarding training clip',owner:'Mia',due:addDays(5),priority:'Medium',stage:'Backlog',notes:'15-minute Loom for new reps.'},
+{id:3,task:'QA quote calculator pricing',owner:'Noah',due:addDays(1),priority:'High',stage:'Review',notes:'Confirm bundle discount and YIF calculation.'},
+{id:4,task:'Close duplicate leads cleanup',owner:'Lena',due:addDays(-1),priority:'Low',stage:'Done',notes:'Archive duplicates from test imports.'},
+{id:5,task:'Draft termite upsell script',owner:'Ava',due:addDays(4),priority:'Medium',stage:'Backlog',notes:'Need call-friendly version for CSR team.'}
+];
+let tasks=load();
+const board=document.getElementById('board');
+const ownerFilter=document.getElementById('ownerFilter');
+const priorityFilter=document.getElementById('priorityFilter');
+const stageFilter=document.getElementById('stageFilter');
+const search=document.getElementById('search');
+function addDays(n){const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
+function load(){try{return JSON.parse(localStorage.getItem('axis-task-board-v2'))||seed}catch(e){return seed}}
+function persist(){localStorage.setItem('axis-task-board-v2',JSON.stringify(tasks))}
+function badgeClass(p){return p==='High'?'p-high':p==='Medium'?'p-med':'p-low'}
+function filtered(){const q=search.value.trim().toLowerCase();return tasks.filter(t=>(!ownerFilter.value||t.owner===ownerFilter.value)&&(!priorityFilter.value||t.priority===priorityFilter.value)&&(!stageFilter.value||t.stage===stageFilter.value)&&(!q||`${t.task} ${t.owner} ${t.notes}`.toLowerCase().includes(q)))}
+function renderOwners(){const owners=[...new Set(tasks.map(t=>t.owner).filter(Boolean))].sort();ownerFilter.innerHTML='<option value="">All owners</option>'+owners.map(o=>`<option ${ownerFilter.value===o?'selected':''}>${o}</option>`).join('')}
+function render(){renderOwners();const list=filtered();board.innerHTML='';stages.forEach(stage=>{const items=list.filter(t=>t.stage===stage);const col=document.createElement('section');col.className='panel col';col.innerHTML=`<div class="col-head"><h3>${stage}</h3><span class="count">${items.length}</span></div><div class="drop"></div>`;const drop=col.querySelector('.drop');items.forEach(t=>{const canLeft=stages.indexOf(t.stage)>0;const canRight=stages.indexOf(t.stage)<stages.length-1;const dueText=t.due?new Date(t.due+'T00:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}):'No date';const card=document.createElement('article');card.className='card';card.innerHTML=`<div class="card-top"><div><div class="task">${escapeHtml(t.task)}</div><div class="meta">${escapeHtml(t.owner||'Unassigned')} · Due ${dueText}</div></div><span class="pill ${badgeClass(t.priority)}">${t.priority}</span></div><div class="meta">${escapeHtml(t.notes||'')}</div><div class="actions">${canLeft?'<button class="mini move-left">← Move</button>':''}${canRight?'<button class="mini move-right">Move →</button>':''}<button class="mini edit">Edit</button><button class="mini delete">Delete</button></div>`;card.querySelector('.edit').onclick=()=>openDialog(t);card.querySelector('.delete').onclick=()=>{tasks=tasks.filter(x=>x.id!==t.id);persist();render()};if(canLeft) card.querySelector('.move-left').onclick=()=>shiftStage(t,-1);if(canRight) card.querySelector('.move-right').onclick=()=>shiftStage(t,1);drop.appendChild(card)});board.appendChild(col)});renderStats()}
+function renderStats(){const open=tasks.filter(t=>t.stage!=='Done').length;const high=tasks.filter(t=>t.priority==='High'&&t.stage!=='Done').length;const due=tasks.filter(t=>t.stage!=='Done'&&t.due&&daysFromToday(t.due)<=7).length;const done=tasks.filter(t=>t.stage==='Done').length;document.getElementById('openCount').textContent=open;document.getElementById('highCount').textContent=high;document.getElementById('dueCount').textContent=due;document.getElementById('donePct').textContent=`${Math.round((done/Math.max(tasks.length,1))*100)}%`}
+function daysFromToday(d){const now=new Date();const then=new Date(d+'T00:00:00');return Math.ceil((then-now)/(1000*60*60*24))}
+function shiftStage(task,delta){const idx=stages.indexOf(task.stage);task.stage=stages[idx+delta];persist();render()}
+const wrap=document.getElementById('dialogWrap');
+function openDialog(task){editingId=task?.id||null;document.getElementById('dialogTitle').textContent=editingId?'Edit Task':'Add Task';document.getElementById('fTask').value=task?.task||'';document.getElementById('fOwner').value=task?.owner||'';document.getElementById('fDue').value=task?.due||'';document.getElementById('fPriority').value=task?.priority||'Medium';document.getElementById('fNotes').value=task?.notes||'';wrap.classList.add('open')}
+function closeDialog(){wrap.classList.remove('open');editingId=null}
+function save(){const obj={task:val('fTask'),owner:val('fOwner'),due:val('fDue'),priority:val('fPriority'),notes:val('fNotes')};if(!obj.task.trim()) return;if(editingId){Object.assign(tasks.find(t=>t.id===editingId),obj)} else {tasks.unshift({id:Date.now(),stage:'Backlog',...obj})}persist();closeDialog();render()}
+function val(id){return document.getElementById(id).value}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+['search','priorityFilter','stageFilter'].forEach(id=>document.getElementById(id).addEventListener('input',render));ownerFilter.addEventListener('change',render);document.getElementById('resetFilters').onclick=()=>{search.value='';ownerFilter.value='';priorityFilter.value='';stageFilter.value='';render()};document.getElementById('openCreate').onclick=()=>openDialog();document.getElementById('cancelDialog').onclick=closeDialog;document.getElementById('saveTask').onclick=save;wrap.addEventListener('click',e=>{if(e.target===wrap) closeDialog()});
+render();
+</script>
+</body>
+</html>
